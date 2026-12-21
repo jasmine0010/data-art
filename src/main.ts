@@ -13,7 +13,7 @@ window.addEventListener('resize', resize);
 
 const { device, context, format } = await initGPU(canvas);
 
-const uniforms = new Float32Array(4);
+const uniforms = new Float32Array(8);
 const uniformBuffer = device.createBuffer({
   size: uniforms.byteLength,
   usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
@@ -29,15 +29,12 @@ let paused = false;
 let view = 1;
 let frameCount = 0;
 
-function step() {
+function step(encoder: GPUCommandEncoder) {
   simTime += DT;
+  particles.step(encoder);
 }
 
-function render() {
-  uniforms.set([canvas.width, canvas.height, simTime, view]);
-  device.queue.writeBuffer(uniformBuffer, 0, uniforms);
-
-  const encoder = device.createCommandEncoder();
+function render(encoder: GPUCommandEncoder) {
   const pass = encoder.beginRenderPass({
     colorAttachments: [{
       view: context.getCurrentTexture().createView(),
@@ -49,28 +46,32 @@ function render() {
   field.draw(pass);
   particles.draw(pass);
   pass.end();
-  device.queue.submit([encoder.finish()]);
 }
 
 function frame(now: number) {
   let steps = 0;
-
+  const encoder = device.createCommandEncoder();
+  
   if (!paused) {
-    accumulator += Math.min((now - last) / 1000, 0.1);    // don't try to catch up if too behind
+    accumulator += Math.min((now - last) / 1000, 0.1);    // don't try to catch up if too far behind  
     while (accumulator >= DT) {
-      step();
+      step(encoder);
       accumulator -= DT;
       steps++;
     }
   }
+  
+  uniforms.set([canvas.width, canvas.height, simTime, view, DT, 0, 0, 0]);
+  device.queue.writeBuffer(uniformBuffer, 0, uniforms);
 
-  render();
+  render(encoder);
   last = now;
 
   if (frameCount % 60 === 0) console.log(steps);
   frameCount++;
   
   requestAnimationFrame(frame);
+  device.queue.submit([encoder.finish()]);
 }
 requestAnimationFrame(frame);
 

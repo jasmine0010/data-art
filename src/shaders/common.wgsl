@@ -2,6 +2,10 @@ struct Uniforms {
   res: vec2f,
   t : f32,
   view: f32,
+  dt: f32,
+  _pad0: f32,
+  _pad1: f32,
+  _pad2: f32,
 };
 
 const SCALE = 0.45;

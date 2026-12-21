@@ -1,4 +1,5 @@
 import particleShaderCode from './shaders/particles.wgsl';
+import advectShaderCode from './shaders/advect.wgsl';
 
 export function createParticles(device: GPUDevice, format: GPUTextureFormat, uniformBuffer: GPUBuffer, count: number) {
   const particles = new Float32Array(count * 2);
@@ -46,11 +47,39 @@ export function createParticles(device: GPUDevice, format: GPUTextureFormat, uni
     ],
   });
 
+  const advectModule = device.createShaderModule({
+    code: advectShaderCode,
+  });
+
+  const computePipeline = device.createComputePipeline({
+    layout: 'auto',
+    compute: {
+      module: advectModule,
+      entryPoint: 'main',
+    },
+  });
+
+  const computeBindGroup = device.createBindGroup({
+    layout: computePipeline.getBindGroupLayout(0),
+    entries: [
+      { binding: 0, resource: { buffer: uniformBuffer } },
+      { binding: 1, resource: { buffer: particleBuffer } },
+    ],
+  });
+
   const draw = (pass: GPURenderPassEncoder) => {
     pass.setPipeline(particlePipeline);
     pass.setBindGroup(0, particleBindGroup);
     pass.draw(count);
   }
+  
+  const step = (encoder: GPUCommandEncoder) => {
+    const pass = encoder.beginComputePass();
+    pass.setPipeline(computePipeline);
+    pass.setBindGroup(0, computeBindGroup);
+    pass.dispatchWorkgroups(Math.ceil(count / 64));
+    pass.end();
+  }
 
-  return { draw };
+  return { step, draw };
 }
