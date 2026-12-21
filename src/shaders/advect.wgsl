@@ -11,6 +11,7 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   }
 
   let p = particles[i];
-  let vel = velocity(p) * TIME_SCALE;
-  particles[i] = p + vel * u.dt;
+  let k1 = velocity(p) * TIME_SCALE;
+  let k2 = velocity(p + u.dt / 2 * k1) * TIME_SCALE;
+  particles[i] = p + k2 * u.dt;
 }

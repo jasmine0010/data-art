@@ -4,7 +4,7 @@ import { createField } from './field';
 import { createParticles } from './particles';
 
 const DT = 1 / 120;
-const N = 10000;
+const N = 100000;
 
 const canvas = document.getElementById('gpu') as HTMLCanvasElement;
 
