@@ -1,16 +1,16 @@
 export type GPU = {
-    device: GPUDevice;
-    context: GPUCanvasContext;
-    format: GPUTextureFormat;
-    canvas: HTMLCanvasElement;
+  device: GPUDevice;
+  context: GPUCanvasContext;
+  format: GPUTextureFormat;
+  canvas: HTMLCanvasElement;
 };
 
 export async function initGPU(
-    canvas: HTMLCanvasElement,
-    opts: {
-        features?: GPUFeatureName[];
-        alphaMode?: GPUCanvasAlphaMode;
-    } = {},
+  canvas: HTMLCanvasElement,
+  opts: {
+    features?: GPUFeatureName[];
+    alphaMode?: GPUCanvasAlphaMode;
+  } = {},
 ): Promise<GPU> {
   if (!navigator.gpu) throw new Error('WebGPU is not supported in this browser.');
 
@@ -25,8 +25,7 @@ export async function initGPU(
     if (info.reason !== 'destroyed') location.reload();
   });
 
-  device.addEventListener('uncapturederror', (e) =>
-    console.error('WebGPU error:', (e as GPUUncapturedErrorEvent).error.message));
+  device.addEventListener('uncapturederror', (e) => console.error('WebGPU error:', (e as GPUUncapturedErrorEvent).error.message));
 
   const context = canvas.getContext('webgpu');
   if (!context) throw new Error('Could not get a WebGPU canvas context.');
